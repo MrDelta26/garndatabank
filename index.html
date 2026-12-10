@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101810">
+  <title>ARCHIVE TERMINAL</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="brand"><span class="lamp"></span> ARCHIVE TERMINAL <small>REPOSITORY SYSTEM // BUILD 01</small></div>
+    <div id="session-status" class="session-status">OFFLINE</div>
+  </header>
+
+  <main>
+    <section id="setup-screen" class="panel hidden">
+      <div class="eyebrow">INITIAL CONFIGURATION</div>
+      <h1>DATABASE NOT CONFIGURED</h1>
+      <p>Set the Supabase project URL and public anon key in <code>config.js</code>, then reload this page.</p>
+    </section>
+
+    <section id="login-screen" class="panel hidden">
+      <div class="eyebrow">SECURE ACCESS GATE // 00</div>
+      <h1>IDENTIFICATION REQUIRED</h1>
+      <p class="muted">AUTHORIZED PERSONNEL ONLY. ALL ACCESS IS LOGGED.</p>
+      <form id="login-form">
+        <label for="login-email">SHARED ACCOUNT EMAIL</label>
+        <input id="login-email" type="email" autocomplete="username" placeholder="Enter username" required>
+        <label for="login-password">PASSWORD</label>
+        <input id="login-password" type="password" autocomplete="current-password" required>
+        <button type="submit">AUTHENTICATE <span>↵</span></button>
+      </form>
+      <p id="login-message" class="message" role="status"></p>
+      <p class="tiny">This is a shared reader login. Do not use a personal password.</p>
+    </section>
+
+    <section id="archive-screen" class="hidden">
+      <div class="welcome-row">
+        <div>
+          <div class="eyebrow">SECURE REPOSITORY // SESSION ACTIVE</div>
+          <h1>DOCUMENT INDEX</h1>
+          <p class="muted">Select a directory. Restricted material requires an access code.</p>
+        </div>
+        <button id="logout-button" class="secondary">TERMINATE SESSION</button>
+      </div>
+      <div class="notice"><strong>NOTICE:</strong> Unauthorized reproduction or distribution of archive materials is prohibited.</div>
+      <div id="folder-list" class="folder-list"></div>
+      <div id="document-area" class="document-area hidden">
+        <div class="section-heading">
+          <button id="back-button" class="text-button">← DIRECTORY INDEX</button>
+          <div id="current-folder-label" class="eyebrow"></div>
+        </div>
+        <h2 id="current-folder-name"></h2>
+        <p id="current-folder-description" class="muted"></p>
+        <div id="document-list" class="document-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="access-dialog">
+    <form method="dialog" class="dialog-close-row"><button class="text-button" aria-label="Close">[ CLOSE ]</button></form>
+    <div class="eyebrow">CREDENTIAL VERIFICATION</div>
+    <h2 id="access-title">RESTRICTED MATERIAL</h2>
+    <p id="access-description" class="muted">Enter the supplied access code to continue.</p>
+    <form id="access-form">
+      <label for="access-code">ACCESS CODE</label>
+      <input id="access-code" type="password" autocomplete="off" required>
+      <button type="submit">VERIFY CODE</button>
+    </form>
+    <p id="access-message" class="message" role="status"></p>
+  </dialog>
+
+  <footer>
+    <span>ARCHIVE TERMINAL</span>
+    <span>UNAUTHORIZED ACCESS WILL BE DENIED</span>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
