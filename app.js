@@ -54,13 +54,24 @@
       const { data: account, error: accountError } = await supabase.from("employee_accounts")
         .select("user_id, username, employee_id, status, role")
         .eq("user_id", data.user.id).maybeSingle();
-      if (accountError || !account || String(account.status).toLowerCase() !== "active") {
-        await supabase.auth.signOut();
-        $("login-message").textContent = accountError
-          ? "EMPLOYEE RECORD VERIFICATION FAILED: " + errorText(accountError)
-          : "ACCESS DENIED: NO ACTIVE EMPLOYEE RECORD FOUND.";
-        return;
-      }
+  if (accountError || !account || String(account.status).toLowerCase() !== "active") {
+  await supabase.auth.signOut();
+
+  let message = "ACCESS DENIED: NO EMPLOYEE RECORD FOUND.";
+
+  if (accountError) {
+    message = "EMPLOYEE RECORD VERIFICATION FAILED: " + errorText(accountError);
+  } else if (account.status === "suspended") {
+    message = "ACCESS DENIED: EMPLOYEE ACCOUNT SUSPENDED.";
+  } else if (account.status === "terminated") {
+    message = "ACCESS DENIED: EMPLOYMENT TERMINATED.";
+  } else if (account.status === "pending") {
+    message = "ACCESS DENIED: ACCOUNT AWAITING APPROVAL.";
+  }
+
+  $("login-message").textContent = message;
+  return;
+}
       currentEmployee = account;
     } else {
       currentEmployee = null;
