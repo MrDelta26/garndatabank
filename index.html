@@ -26,14 +26,14 @@
       <h1>IDENTIFICATION REQUIRED</h1>
       <p class="muted">AUTHORIZED PERSONNEL ONLY. ALL ACCESS IS LOGGED.</p>
       <form id="login-form">
-        <label for="login-email">SHARED ACCOUNT USERNAME</label>
+        <label for="login-email">USERNAME</label>
         <input id="login-email" type="text" autocomplete="username" placeholder="Enter username" required>
         <label for="login-password">PASSWORD</label>
         <input id="login-password" type="password" autocomplete="current-password" required>
         <button type="submit">AUTHENTICATE <span>↵</span></button>
       </form>
       <p id="login-message" class="message" role="status"></p>
-      <p class="tiny">This is a shared reader login. Do not use a personal password.</p>
+      <p class="tiny">Use your archive reader credentials or your individual employee credentials.</p>
     </section>
 
     <section id="archive-screen" class="hidden">
@@ -46,7 +46,18 @@
         <button id="logout-button" class="secondary">TERMINATE SESSION</button>
       </div>
       <div class="notice"><strong>NOTICE:</strong> Unauthorized reproduction or distribution of archive materials is prohibited.</div>
+      <div id="employee-nav" class="employee-nav hidden">
+        <button id="show-archive-button" class="secondary">ARCHIVE</button>
+        <button id="show-personnel-button" class="secondary">PERSONNEL DATABASE</button>
+      </div>
       <div id="folder-list" class="folder-list"></div>
+      <section id="personnel-area" class="personnel-area hidden">
+        <div class="eyebrow">G.A.R.N. INTERNAL DATABASE</div>
+        <h2>PERSONNEL DIRECTORY</h2>
+        <p class="muted">Employee records are available to authenticated G.A.R.N. personnel.</p>
+        <div id="personnel-list" class="personnel-list"></div>
+        <section id="profile-detail" class="profile-detail hidden"></section>
+      </section>
       <div id="document-area" class="document-area hidden">
         <div class="section-heading">
           <button id="back-button" class="text-button">← DIRECTORY INDEX</button>

@@ -9,6 +9,8 @@
   let pendingTarget = null;
   let folders = [];
   let documents = [];
+  let currentEmployee = null;
+  let employeeProfiles = [];
   const folderGrants = new Set();
   const documentGrants = new Set();
 
@@ -27,8 +29,13 @@
 
   async function init() {
     const { data: { session } } = await supabase.auth.getSession();
-    if (session) await enterArchive();
-    else { showScreen("login-screen"); status("OFFLINE"); }
+    if (session) {
+      const { data: account } = await supabase.from("employee_accounts")
+        .select("user_id, username, employee_id, status, role")
+        .eq("user_id", session.user.id).maybeSingle();
+      if (account && String(account.status).toLowerCase() === "active") currentEmployee = account;
+      await enterArchive(session.user);
+    } else { showScreen("login-screen"); status("OFFLINE"); }
   }
 
   $("login-form").addEventListener("submit", async (event) => {
@@ -36,30 +43,52 @@
     const button = event.submitter;
     button.disabled = true;
     $("login-message").textContent = "AUTHENTICATING...";
-    const email = $("login-email").value.trim();
+    const username = $("login-email").value.trim().toLowerCase();
     const password = $("login-password").value;
-    const { error } = await supabase.auth.signInWithPassword({
-  email: "databank_user@archive.local",
-  password: password
-});
+    const isSharedReader = username === "databank_user";
+    const email = isSharedReader ? "databank_user@archive.local" : `${username}@employees.garn.local`;
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     button.disabled = false;
     if (error) { $("login-message").textContent = "ACCESS DENIED: " + errorText(error); return; }
+    if (!isSharedReader) {
+      const { data: account, error: accountError } = await supabase.from("employee_accounts")
+        .select("user_id, username, employee_id, status, role")
+        .eq("user_id", data.user.id).maybeSingle();
+      if (accountError || !account || String(account.status).toLowerCase() !== "active") {
+        await supabase.auth.signOut();
+        $("login-message").textContent = accountError
+          ? "EMPLOYEE RECORD VERIFICATION FAILED: " + errorText(accountError)
+          : "ACCESS DENIED: NO ACTIVE EMPLOYEE RECORD FOUND.";
+        return;
+      }
+      currentEmployee = account;
+    } else {
+      currentEmployee = null;
+    }
     $("login-message").textContent = "";
-    await enterArchive();
+    await enterArchive(data.user);
   });
 
   $("logout-button").addEventListener("click", async () => {
     await supabase.auth.signOut();
     folderGrants.clear(); documentGrants.clear();
     activeFolder = null;
+    currentEmployee = null;
+    $("employee-nav").classList.add("hidden");
+    $("personnel-area").classList.add("hidden");
+    $("folder-list").classList.remove("hidden");
     status("OFFLINE");
     $("document-area").classList.add("hidden");
     showScreen("login-screen");
   });
 
-  async function enterArchive() {
-    status("SESSION ACTIVE");
+  async function enterArchive(user) {
+    status(currentEmployee ? `EMPLOYEE // ${currentEmployee.employee_id || currentEmployee.username}` : "READER SESSION");
     showScreen("archive-screen");
+    $("employee-nav").classList.toggle("hidden", !currentEmployee);
+    $("personnel-area").classList.add("hidden");
+    $("folder-list").classList.remove("hidden");
+    $("document-area").classList.add("hidden");
     $("folder-list").innerHTML = '<p class="muted">READING DIRECTORY INDEX...</p>';
     const { data, error } = await supabase.from("archive_folders")
       .select("id, code, title, description, sort_order").order("sort_order");
@@ -123,6 +152,100 @@
       $("document-list").appendChild(row);
     });
     if (!documents.length) $("document-list").innerHTML = '<p class="muted">NO FILES INDEXED IN THIS DIRECTORY.</p>';
+  }
+
+  $("show-archive-button").addEventListener("click", () => {
+    $("personnel-area").classList.add("hidden");
+    $("folder-list").classList.remove("hidden");
+    $("document-area").classList.add("hidden");
+  });
+
+  $("show-personnel-button").addEventListener("click", loadPersonnelDirectory);
+
+  async function loadPersonnelDirectory() {
+    if (!currentEmployee) return;
+    $("folder-list").classList.add("hidden");
+    $("document-area").classList.add("hidden");
+    $("personnel-area").classList.remove("hidden");
+    $("profile-detail").classList.add("hidden");
+    $("personnel-list").innerHTML = '<p class="muted">RETRIEVING PERSONNEL RECORDS...</p>';
+    const { data, error } = await supabase.from("employee_profiles")
+      .select("user_id, employee_name, pronouns, bio, achievements, missions, updated_at")
+      .order("employee_name");
+    if (error) {
+      $("personnel-list").textContent = "PERSONNEL DATABASE ERROR: " + errorText(error);
+      return;
+    }
+    employeeProfiles = data || [];
+    const ids = employeeProfiles.map(profile => profile.user_id).filter(Boolean);
+    if (ids.length) {
+      const { data: accounts } = await supabase.from("employee_accounts")
+        .select("user_id, username, employee_id").in("user_id", ids);
+      const accountMap = new Map((accounts || []).map(account => [account.user_id, account]));
+      employeeProfiles = employeeProfiles.map(profile => ({ ...profile, account: accountMap.get(profile.user_id) || null }));
+    }
+    renderPersonnelDirectory();
+  }
+
+  function renderPersonnelDirectory() {
+    const list = $("personnel-list");
+    list.innerHTML = "";
+    employeeProfiles.forEach(profile => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "personnel-card";
+      const username = profile.account?.username ? "@" + profile.account.username : "EMPLOYEE RECORD";
+      card.innerHTML = `<span><strong>${escapeHtml(profile.employee_name || "UNNAMED EMPLOYEE")}</strong><small>${escapeHtml(username)} // ${escapeHtml(profile.pronouns || "PRONOUNS NOT LISTED")}</small></span><span class="state open">VIEW RECORD</span>`;
+      card.addEventListener("click", () => showEmployeeProfile(profile));
+      list.appendChild(card);
+    });
+    if (!employeeProfiles.length) list.innerHTML = '<p class="muted">NO PERSONNEL RECORDS AVAILABLE.</p>';
+  }
+
+  function showEmployeeProfile(profile) {
+    const detail = $("profile-detail");
+    detail.classList.remove("hidden");
+    const account = profile.account || (profile.user_id === currentEmployee.user_id ? currentEmployee : null);
+    detail.innerHTML = `
+      <div class="profile-topline"><span class="eyebrow">G.A.R.N. PERSONNEL RECORD</span><span class="state open">ACTIVE RECORD</span></div>
+      <h2>${escapeHtml(profile.employee_name || "UNNAMED EMPLOYEE")}</h2>
+      <p class="profile-subtitle">${account ? "@" + escapeHtml(account.username) + " // " + escapeHtml(account.employee_id || "ID UNASSIGNED") : "EMPLOYEE RECORD // VERIFIED"}</p>
+      <div class="profile-section"><div class="eyebrow">PRONOUNS</div><p>${escapeHtml(profile.pronouns || "NOT PROVIDED")}</p></div>
+      <div class="profile-section"><div class="eyebrow">BIOGRAPHY</div><p>${escapeHtml(profile.bio || "NO BIOGRAPHY ON FILE.")}</p></div>
+      <div class="profile-section"><div class="eyebrow">NOTABLE ACHIEVEMENTS</div><div id="profile-achievements"></div></div>
+      <div class="profile-section"><div class="eyebrow">MISSION HISTORY</div><div id="profile-missions"></div></div>
+      <p class="tiny">LAST UPDATED: ${profile.updated_at ? escapeHtml(new Date(profile.updated_at).toLocaleString()) : "NOT RECORDED"}</p>`;
+    renderJsonEntries($("profile-achievements"), profile.achievements, "NO ACHIEVEMENTS RECORDED.");
+    renderJsonEntries($("profile-missions"), profile.missions, "NO MISSIONS RECORDED.");
+    detail.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function renderJsonEntries(container, value, emptyMessage) {
+    container.innerHTML = "";
+    let entries = value;
+    if (typeof entries === "string") {
+      try { entries = JSON.parse(entries); } catch { entries = [entries]; }
+    }
+    if (!Array.isArray(entries)) entries = entries && typeof entries === "object" ? Object.entries(entries).map(([title, description]) => ({ title, description })) : [];
+    if (!entries.length) { container.textContent = emptyMessage; return; }
+    entries.forEach(entry => {
+      const item = document.createElement("div");
+      item.className = "profile-entry";
+      if (typeof entry === "string") item.textContent = entry;
+      else {
+        const title = entry.title || entry.name || entry.mission || entry.code || "ENTRY";
+        const description = entry.description || entry.details || entry.result || entry.status || "";
+        const heading = document.createElement("strong");
+        heading.textContent = title;
+        item.appendChild(heading);
+        if (description) {
+          const body = document.createElement("p");
+          body.textContent = description;
+          item.appendChild(body);
+        }
+      }
+      container.appendChild(item);
+    });
   }
 
   $("back-button").addEventListener("click", () => {

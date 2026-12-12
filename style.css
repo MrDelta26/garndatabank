@@ -70,3 +70,20 @@ dialog::backdrop { background: #000b; backdrop-filter: blur(3px); }
   .document-card button { width: 100%; }
   footer { font-size: 8px; }
 }
+
+.employee-nav { display: flex; gap: 10px; margin: 22px 0; flex-wrap: wrap; }
+.employee-nav button { margin: 0; }
+.personnel-area { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
+.personnel-list { display: grid; gap: 10px; margin-top: 20px; }
+.personnel-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; text-align: left; margin: 0; background: var(--panel); color: var(--green); border: 1px solid var(--line); }
+.personnel-card:hover { background: var(--panel2); border-color: var(--green); }
+.personnel-card strong, .personnel-card small { display: block; }
+.personnel-card small { margin-top: 5px; color: var(--dim); font-size: 10px; font-weight: normal; }
+.profile-detail { margin-top: 24px; padding: clamp(18px, 4vw, 30px); border: 1px solid var(--line); background: linear-gradient(145deg, #142017, #0e160f); }
+.profile-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.profile-subtitle { color: var(--dim); font-size: 12px; }
+.profile-section { border-top: 1px solid var(--line); padding: 18px 0; }
+.profile-section p { white-space: pre-wrap; }
+.profile-entry { border: 1px solid var(--line); padding: 12px; margin-top: 9px; background: #080e09; }
+.profile-entry strong { color: var(--bright); }
+.profile-entry p { margin: 7px 0 0; color: var(--dim); font-size: 12px; }
