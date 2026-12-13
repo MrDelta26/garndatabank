@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>authors note</title>
+<style>
+  :root { --bg: #000; --fg: #b9b4a8; --dim: #5d5a52; --head: #d8d2c2; }
+  html, body { height: 100%; margin: 0; background: var(--bg); }
+  body { display: flex; justify-content: center; }
+  main { max-width: 34rem; padding: 14vh 1.5rem 22vh; font-family: Georgia, "Times New Roman", serif; font-size: 1.05rem; line-height: 1.8; color: var(--fg); }
+  h1 { margin: 0 0 0.4rem; font-size: 1.05rem; font-weight: normal; letter-spacing: 0.18em; text-transform: lowercase; color: var(--head); opacity: 0; animation: surface 2.4s ease forwards; animation-delay: 0.5s; }
+  .from { margin: 0 0 2.6rem; font-size: 0.85rem; color: var(--dim); opacity: 0; animation: surface 2.4s ease forwards; animation-delay: 1.5s; }
+  p { margin: 0 0 1.6rem; opacity: 0; animation: surface 2.4s ease forwards; }
+  .name { color: var(--head); animation: flicker 7s steps(1, end) infinite; }
+  .sig { color: var(--dim); }
+  .last { color: var(--dim); font-style: italic; }
+  @keyframes surface { to { opacity: 1; } }
+  @keyframes flicker { 0%, 100% { opacity: 1; } 41% { opacity: 1; } 42% { opacity: 0.25; } 43% { opacity: 1; } 71% { opacity: 1; } 72% { opacity: 0.4; } 74% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { h1, .from, p { animation: none; opacity: 1; } .name { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>authors note</h1>
+  <div class="from">from the creator of the databank reconstruction project</div>
+
+  <p style="animation-delay:3s">I tried to write his name again today. It came out wrong again: <span class="name">Ã¢â€šÂ¬Ã…Â¾Ã‚Â¶</span>. I typed it four times and got the same broken thing each time. How badly did ████ mess up his existence? Either he's entirely gone, or ████ sent him so far away we can't even comprehend him anymore. I don’t know which is worse. The third main creator, lost to time. And then me, Arc, and [REDACTED BY EXTERNAL SOURCE] as the side projects of ████. A lonely existence, but hey, we had it better than the ██████!  </p>
+  <p style="animation-delay:9s">I started this reconstruction to bring the records back. My favourite part of ███ was always G.A.R.N. Every entry, every page, every mission, and every story put back in order. That's why I'm sure it's no surprise to either ███ or the late ████. I didn’t expect the work to be so quiet. I didn’t expect it to remind me of him.</p>
+  <p style="animation-delay:15s">I keep thinking about the afternoon he handed me the CD. He had that look he always got when he was about to share something he loved and was trying not to seem too eager about it. The case was scuffed, and there was a handwritten label on the disc in his terrible handwriting. “Trust me.” he said. “Just listen to it. Don’t skip anything.”</p>
+  <p style="animation-delay:22s">I told him I would. I didn’t, not for a long time. It sat on my desk for weeks, until the night it was quiet enough that I finally put it on.</p>
+  <p style="animation-delay:28s">He was right, of course. I haven’t told him that yet.</p>
+  <p style="animation-delay:33s">I still have the disc. I play it while I work, when the corridors of the databank go silent, and for a few minutes it feels like someone is still in the next room. The disc gives me a strange feeling.</p>
+  <p style="animation-delay:40s">I don’t know where he is now. I don’t know if there is anywhere for him to be.</p>
+  <p style="animation-delay:46s">If anyone finds this, if the page still exists when you read it, please say his name aloud for me. I can’t seem to write it properly anymore.</p>
+  <p class="sig" style="animation-delay:53s">— L</p>
+  <p class="last" style="animation-delay:58s">It too, is forgotten. And soon, maybe we will be too.</p>
+</main>
+</body>
+</html>
